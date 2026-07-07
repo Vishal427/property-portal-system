@@ -1,0 +1,25 @@
+{
+  "model_name": "linear_regression",
+  "feature_names": [
+    "square_footage",
+    "bedrooms",
+    "bathrooms",
+    "year_built",
+    "lot_size",
+    "distance_to_city_center",
+    "school_rating"
+  ],
+  "r2_score": 0.9811,
+  "mae": 7916.1981,
+  "rmse": 10277.048,
+  "intercept": -4442157.3734,
+  "coefficients": {
+    "square_footage": -174.7313,
+    "bedrooms": -7844.2834,
+    "bathrooms": 1068.8016,
+    "year_built": 2220.8126,
+    "lot_size": 41.8441,
+    "distance_to_city_center": 19602.8715,
+    "school_rating": 25338.6008
+  }
+}

@@ -1,0 +1,41 @@
+services:
+  housing-price-api:
+    build:
+      context: ./housing-price-api
+    ports:
+      - "8000:8000"
+    environment:
+      PYTHONUNBUFFERED: "1"
+    restart: unless-stopped
+
+  estimator-service:
+    build:
+      context: ./estimator-service
+    ports:
+      - "8001:8001"
+    environment:
+      MODEL_API_URL: http://housing-price-api:8000
+      PYTHONUNBUFFERED: "1"
+    depends_on:
+      - housing-price-api
+    restart: unless-stopped
+
+  market-service:
+    build:
+      context: ./market-service
+    ports:
+      - "8002:8002"
+    restart: unless-stopped
+
+  portal:
+    build:
+      context: ./portal
+    ports:
+      - "3000:3000"
+    environment:
+      NEXT_PUBLIC_ESTIMATOR_SERVICE_URL: http://localhost:8001
+      NEXT_PUBLIC_MARKET_SERVICE_URL: http://localhost:8002
+    depends_on:
+      - estimator-service
+      - market-service
+    restart: unless-stopped

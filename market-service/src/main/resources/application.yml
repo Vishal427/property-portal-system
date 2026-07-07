@@ -1,0 +1,16 @@
+server:
+  port: 8002
+
+market:
+  model-api-url: http://localhost:8000
+
+spring:
+  cache:
+    type: caffeine
+
+  main:
+    allow-bean-definition-overriding: true
+
+caffeine:
+  cache:
+    spec: maximumSize=500,expireAfterWrite=10m
