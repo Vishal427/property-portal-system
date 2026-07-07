@@ -6,6 +6,7 @@ import com.example.marketservice.model.HousingListing;
 import com.example.marketservice.model.StatsResponse;
 import com.opencsv.CSVReader;
 import com.opencsv.CSVWriter;
+import com.opencsv.exceptions.CsvValidationException;
 import com.lowagie.text.Document;
 import com.lowagie.text.DocumentException;
 import com.lowagie.text.Paragraph;
@@ -19,13 +20,14 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.reactive.function.client.WebClient;
 import org.springframework.web.reactive.function.client.WebClientResponseException;
 
-import javax.annotation.PostConstruct;
+import jakarta.annotation.PostConstruct;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStreamReader;
 import java.io.StringWriter;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
@@ -43,14 +45,15 @@ public class MarketService {
     }
 
     @PostConstruct
-    public void loadData() throws IOException {
-        try (var reader = new CSVReader(new InputStreamReader(getClass().getResourceAsStream("/housing.csv"), StandardCharsets.UTF_8))) {
+    public void loadData() throws IOException, CsvValidationException {
+        try (CSVReader reader = new CSVReader(new InputStreamReader(getClass().getResourceAsStream("/housing.csv"), StandardCharsets.UTF_8))) {
             String[] headers = reader.readNext();
             if (headers == null) {
                 return;
             }
-            String[] line;
-            while ((line = reader.readNext()) != null) {
+
+            String[] line = reader.readNext();
+            while (line != null) {
                 HousingListing listing = new HousingListing();
                 listing.setId(line[0]);
                 listing.setAddress(line[1]);
@@ -64,6 +67,7 @@ public class MarketService {
                 listing.setDistance_to_city_center(Double.parseDouble(line[9]));
                 listing.setSchool_rating(Double.parseDouble(line[10]));
                 listings.add(listing);
+                line = reader.readNext();
             }
         }
     }
@@ -90,9 +94,12 @@ public class MarketService {
 
     public EstimateResponse predictWhatIf(EstimateRequest request) {
         try {
+            Map<String, Object> body = new HashMap<>();
+            body.put("houses", Collections.singletonList(request));
+
             return webClient.post()
                     .uri("/predict")
-                    .bodyValue(Map.of("houses", List.of(request)))
+                    .bodyValue(body)
                     .retrieve()
                     .bodyToMono(EstimateResponseWrapper.class)
                     .blockOptional()
