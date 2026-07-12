@@ -45,29 +45,51 @@ public class MarketService {
     }
 
     @PostConstruct
-    public void loadData() throws IOException, CsvValidationException {
-        try (CSVReader reader = new CSVReader(new InputStreamReader(getClass().getResourceAsStream("/housing.csv"), StandardCharsets.UTF_8))) {
+    public void loadData() throws Exception {
+
+        System.out.println("===== DEBUG START =====");
+
+        var resource = getClass().getResource("/housing.csv");
+        System.out.println("Resource URL: " + resource);
+
+        var input = getClass().getResourceAsStream("/housing.csv");
+        System.out.println("InputStream: " + input);
+
+        if (input == null) {
+            throw new RuntimeException("housing.csv NOT FOUND in classpath");
+        }
+
+          listings.clear(); 
+
+        try (CSVReader reader = new CSVReader(
+                new InputStreamReader(input, StandardCharsets.UTF_8))) {
+
             String[] headers = reader.readNext();
             if (headers == null) {
                 return;
             }
 
-            String[] line = reader.readNext();
-            while (line != null) {
+            String[] line;
+            while ((line = reader.readNext()) != null) {
                 HousingListing listing = new HousingListing();
+
                 listing.setId(line[0]);
-                listing.setAddress(line[1]);
-                listing.setLocation(line[2]);
-                listing.setPrice(Double.parseDouble(line[3]));
-                listing.setSquare_footage(Double.parseDouble(line[4]));
-                listing.setBedrooms(Integer.parseInt(line[5]));
-                listing.setBathrooms(Double.parseDouble(line[6]));
-                listing.setYear_built(Integer.parseInt(line[7]));
-                listing.setLot_size(Double.parseDouble(line[8]));
-                listing.setDistance_to_city_center(Double.parseDouble(line[9]));
-                listing.setSchool_rating(Double.parseDouble(line[10]));
+
+                // These columns don't exist in your CSV
+                listing.setAddress("");
+                listing.setLocation("");
+
+                listing.setSquare_footage(Double.parseDouble(line[1]));
+                listing.setBedrooms(Integer.parseInt(line[2]));
+                listing.setBathrooms(Double.parseDouble(line[3]));
+                listing.setYear_built(Integer.parseInt(line[4]));
+                listing.setLot_size(Double.parseDouble(line[5]));
+                listing.setDistance_to_city_center(Double.parseDouble(line[6]));
+                listing.setSchool_rating(Double.parseDouble(line[7]));
+                listing.setPrice(Double.parseDouble(line[8]));
+
                 listings.add(listing);
-                line = reader.readNext();
+                
             }
         }
     }
@@ -76,8 +98,10 @@ public class MarketService {
     public StatsResponse getStats() {
         StatsResponse stats = new StatsResponse();
         stats.setAveragePrice(listings.stream().mapToDouble(HousingListing::getPrice).average().orElse(0));
-        stats.setAveragePricePerSqft(listings.stream().mapToDouble(l -> l.getPrice() / l.getSquare_footage()).average().orElse(0));
-        stats.setCountByBedrooms(listings.stream().collect(Collectors.groupingBy(HousingListing::getBedrooms, Collectors.counting())));
+        stats.setAveragePricePerSqft(
+                listings.stream().mapToDouble(l -> l.getPrice() / l.getSquare_footage()).average().orElse(0));
+        stats.setCountByBedrooms(
+                listings.stream().collect(Collectors.groupingBy(HousingListing::getBedrooms, Collectors.counting())));
         stats.setPriceDistribution(computePriceDistribution());
         return stats;
     }
@@ -120,9 +144,10 @@ public class MarketService {
 
     private byte[] exportCsv(List<HousingListing> filtered) {
         try (StringWriter writer = new StringWriter(); CSVWriter csvWriter = new CSVWriter(writer)) {
-            csvWriter.writeNext(new String[]{"id", "address", "location", "price", "square_footage", "bedrooms", "bathrooms", "year_built", "lot_size", "distance_to_city_center", "school_rating"});
+            csvWriter.writeNext(new String[] { "id", "address", "location", "price", "square_footage", "bedrooms",
+                    "bathrooms", "year_built", "lot_size", "distance_to_city_center", "school_rating" });
             for (HousingListing listing : filtered) {
-                csvWriter.writeNext(new String[]{
+                csvWriter.writeNext(new String[] {
                         listing.getId(),
                         listing.getAddress(),
                         listing.getLocation(),
@@ -150,7 +175,8 @@ public class MarketService {
             document.add(new Paragraph("Market Listings"));
             filtered.forEach(listing -> {
                 try {
-                    document.add(new Paragraph(String.format("%s | %s | $%.2f", listing.getId(), listing.getAddress(), listing.getPrice())));
+                    document.add(new Paragraph(String.format("%s | %s | $%.2f", listing.getId(), listing.getAddress(),
+                            listing.getPrice())));
                 } catch (DocumentException e) {
                     throw new RuntimeException(e);
                 }
@@ -163,7 +189,7 @@ public class MarketService {
     }
 
     private Map<String, Long> computePriceDistribution() {
-        double[] boundaries = {100000, 200000, 300000, 400000, 500000};
+        double[] boundaries = { 100000, 200000, 300000, 400000, 500000 };
         Map<String, Long> dist = new HashMap<>();
         for (double boundary : boundaries) {
             dist.put(String.format("<= $%.0f", boundary), 0L);
