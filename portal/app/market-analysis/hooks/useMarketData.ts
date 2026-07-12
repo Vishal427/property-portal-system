@@ -1,12 +1,20 @@
 'use client'
 
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { fetchFilteredListings, fetchMarketStats, MarketStats, HousingListing } from '../lib/api-market'
+
+type MarketFilters = {
+  minPrice: number
+  maxPrice: number
+  bedrooms?: number
+  location?: string
+}
 
 export function useMarketData() {
   const [stats, setStats] = useState<MarketStats | null>(null)
   const [listings, setListings] = useState<HousingListing[]>([])
-  const [filters, setFilters] = useState({ minPrice: 0, maxPrice: 1000000, bedrooms: undefined as number | undefined, location: '' })
+  const [filters, setFilters] = useState<MarketFilters>({ minPrice: 0, maxPrice: 1000000, bedrooms: undefined, location: '' })
+  const filtersRef = useRef<MarketFilters>(filters)
   const [isLoading, setIsLoading] = useState(false)
   const [error, setError] = useState<Error | null>(null)
 
@@ -23,7 +31,7 @@ export function useMarketData() {
     }
   }, [])
 
-  const loadListings = useCallback(async (newFilters = filters) => {
+  const loadListings = useCallback(async (newFilters: MarketFilters = filtersRef.current) => {
     setIsLoading(true)
     setError(null)
     try {
@@ -35,6 +43,10 @@ export function useMarketData() {
     } finally {
       setIsLoading(false)
     }
+  }, [])
+
+  useEffect(() => {
+    filtersRef.current = filters
   }, [filters])
 
   useEffect(() => {

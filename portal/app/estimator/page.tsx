@@ -6,7 +6,7 @@ import HistoryList, { HistoryEntry } from './HistoryList'
 import ResultsChart from './ResultsChart'
 import CompareView from './CompareView'
 import { useEstimator } from './hooks/useEstimator'
-import type { EstimateResult, HouseFeatures } from './lib/api-estimator'
+import type { HouseFeatures } from './lib/api-estimator'
 
 export default function EstimatorPage() {
   const [history, setHistory] = useState<HistoryEntry[]>([])

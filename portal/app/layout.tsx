@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 import './globals.css';
 import SiteNav from './components/SiteNav';
 
@@ -6,7 +7,7 @@ export const metadata = {
   description: 'Unified portal for estimator and market analysis apps',
 };
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="en">
       <body className="min-h-screen bg-slate-50 text-slate-900">

@@ -1,7 +1,7 @@
 'use client'
 
 import { useMemo, useState } from 'react'
-import { ColumnDef, flexRender, getCoreRowModel, getSortedRowModel, useReactTable } from '@tanstack/react-table'
+import { ColumnDef, flexRender, getCoreRowModel, getSortedRowModel, useReactTable, type SortingState } from '@tanstack/react-table'
 import type { HousingListing } from './lib/api-market'
 
 interface ListingsTableProps {
@@ -9,7 +9,7 @@ interface ListingsTableProps {
 }
 
 export default function ListingsTable({ listings }: ListingsTableProps) {
-  const [sorting, setSorting] = useState([])
+  const [sorting, setSorting] = useState<SortingState>([])
   const [pageIndex, setPageIndex] = useState(0)
   const pageSize = 10
 
