@@ -9,6 +9,8 @@ from pydantic import field_validator
 from pydantic.types import NonNegativeFloat
 from pathlib import Path
 import os
+from fastapi.middleware.cors import CORSMiddleware
+
 
 BASE_DIR = Path(__file__).resolve().parent
 load_dotenv(BASE_DIR / '.env')
@@ -16,7 +18,15 @@ load_dotenv(BASE_DIR / '.env')
 MODEL_API_URL = os.getenv('MODEL_API_URL', 'http://localhost:8000').rstrip('/')
 
 app = FastAPI(title='Estimator Service')
-
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=[
+        "http://localhost:3000",
+    ],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
 class HouseFeatures(BaseModel):
     square_footage: NonNegativeFloat = Field(..., description='Square footage of the property')
     bedrooms: int = Field(..., ge=0, description='Number of bedrooms')
